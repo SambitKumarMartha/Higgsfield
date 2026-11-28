@@ -2,7 +2,7 @@ import { useState } from "react";
 import axios from "axios"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { BACKEND_URL } from "@/config";
 import { useNavigate } from "react-router";
 async function signup({username,password,}: {username: string; password: string;}) {
@@ -19,8 +19,9 @@ export function Signup() {
   const navigate = useNavigate();
     const mutation = useMutation({
     mutationFn: signup,
-    onSuccess: () => {
-      navigate("/signin")
+    onSuccess: (data) => {
+       localStorage.setItem("token",data.token);//token saved to access on every page
+       navigate("/dashboard");
       },
       onError: () => {
       alert("Error while signing up")
