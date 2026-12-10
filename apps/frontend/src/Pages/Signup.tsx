@@ -23,10 +23,14 @@ export function Signup() {
        localStorage.setItem("token",data.token);//token saved to access on every page
        navigate("/dashboard");
       },
-      onError: () => {
-      alert("Error while signing up")
+      onError: (Error) => {  
+      alert(Error.message)
     }
-  })
+    })
+  const handelSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    mutation.mutate({username,password})
+  }
   return (
     <div className="flex h-screen">
       <div className="flex-1 bg-black"></div>
@@ -34,7 +38,7 @@ export function Signup() {
         <h1 className="text-3xl font-bold pb-2">Create an Account</h1>
         <p>Singnup and Generate for Free</p>
 
-        <form className="flex flex-col pt-10 gap-4">
+        <form onSubmit={handelSubmit} className="flex flex-col pt-10 gap-4">
           <Input
             type="text"
             placeholder="Username"
@@ -49,15 +53,15 @@ export function Signup() {
               setPassword(e.target.value);
             }}
           />
+          <Button
+            type='submit'
+            variant={"outline"}
+            className="hover:cursor-pointer"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Signing Up ..." : "SignUp"}
+          </Button>
         </form>
-        <Button
-          variant={"outline"}
-          className="hover:cursor-pointer"
-          onClick={() => mutation.mutate({ username, password })}
-          disabled={mutation.isPending}
-        >
-          {mutation.isPending ? "Signing Up ..." : "SignUp"}
-        </Button>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import express, { response } from "express";
+import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import * as fs from "node:fs";
@@ -8,7 +8,12 @@ import { GoogleGenAI } from "@google/genai";
 import { authenticateToken } from "./Authmiddleware";
 import {CreateUserSchema,CreateAvatarSchema,CreateVideoSchema} from "./types"
 import { prisma } from "./db";
+import cors from "cors";
 const app = express();
+app.use(cors({
+  origin: "http://localhost:3000",
+  credentials:true,
+}))
 const ai = new GoogleGenAI({ apiVersion: "v1beta" }); // automatically reads GEMINI_API_KEY from .env
 
 app.use(express.json());
@@ -150,8 +155,24 @@ app.post("/api/v1/avatar", authenticateToken, async (req, res) => {
   });
   res.json(avatar);
 });
-app.get("/api/v1/avatar", authenticateToken,(req, res) => {//to get all the createdavavtar
-    
+app.get("/api/v1/avatar", authenticateToken,async(req, res) => {//to get all the createdavavtar
+  const avatar = await prisma.avatar.findMany({
+    where: {
+      userId: res.locals.userId,
+    },
+    include: { avatarImages: true },
+  });
+  if (!avatar) {
+    return res.status(404).json({
+    message:"No Avtar FOund"
+    });
+  }
+  else {
+    res.status(200).json({
+      massage: "all avatar fetched",
+      avatar:avatar
+    })
+  }
 })
 app.get("/api/v1/avatar/:avatarId",authenticateToken, (req, res) => {
   

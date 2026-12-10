@@ -22,8 +22,14 @@
       "version": "11.17.0"
     }
   },
+  "overrides": {
+  "react": "19.2.8",
+  "react-dom": "19.2.8"
+},
   "workspaces": [
     "apps/*",
     "packages/*"
   ]
+  
+  
 }
